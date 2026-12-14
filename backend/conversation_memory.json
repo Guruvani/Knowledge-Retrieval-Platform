@@ -1,0 +1,366 @@
+{
+  "m4-e2e-session": {
+    "turns": [
+      {
+        "query": "What is normalization?",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Normalization is a process used to reduce data redundancy in relational databases.",
+        "topic": "Normalization",
+        "documents": [
+          "test_document.pdf",
+          "test_document.txt",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "tell me more",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Normalization is a database design technique used to reduce data redundancy and improve data.",
+        "topic": "Tell Me More",
+        "documents": [
+          "test_document.pdf",
+          "DBMS_notes.pdf",
+          "test_document.pdf"
+        ]
+      },
+      {
+        "query": "Differentiate between network database and relational database",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Network Database | Relational Database |\n| --- | --- | --- |\n| Overview | Network Databases It is the database that typically follows the network data model. (DBMSNotes.pdf, Chun",
+        "topic": "Network Database And Relational Database",
+        "documents": [
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf"
+        ]
+      },
+      {
+        "query": "What is RAG?",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): RAG system has two pipelines: Offline ingestion pipeline: documents are uploaded, parsed, cleaned,. It covers RAG concepts, embeddings, chunking, vector search, multi-agent. A typical RAG system has ",
+        "topic": "RAG",
+        "documents": [
+          "AI_Knowledge_Retrieval.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "AI_Knowledge_Retrieval.pdf"
+        ]
+      },
+      {
+        "query": "Explain this",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find strong, direct information for 'Explain this' in your uploaded documents. Please clarify what specific topic or concept you would like to ask about.",
+        "topic": "RAG",
+        "documents": []
+      },
+      {
+        "query": "normalization",
+        "query_type": "ambiguous",
+        "answer_preview": "Your query seems ambiguous or lacks specific context. Please specify the exact topic or concept from your uploaded documents (for example, 'What is RAG?' or 'Differentiate between network database and relational database').",
+        "topic": "Normalization",
+        "documents": []
+      }
+    ],
+    "pending_clarification": null,
+    "last_topic": "Normalization",
+    "last_documents": [
+      "test_document.txt",
+      "DBMS_notes.pdf",
+      "DBMSNotes.pdf",
+      "Notes.pdf",
+      "AI_Knowledge_Retrieval.pdf"
+    ]
+  },
+  "m4-opt-baseline": {
+    "turns": [
+      {
+        "query": "What is normalization?",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Normalization is a process used to reduce data redundancy in relational databases.",
+        "topic": "Normalization",
+        "documents": [
+          "test_document.pdf",
+          "test_document.txt",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "tell me more",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Normalization is a database design technique used to reduce data redundancy and improve data.",
+        "topic": "Tell Me More",
+        "documents": [
+          "test_document.pdf",
+          "DBMS_notes.pdf",
+          "test_document.pdf"
+        ]
+      },
+      {
+        "query": "Differentiate between network database and relational database",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Network Database | Relational Database |\n| --- | --- | --- |\n| Overview | Network Databases It is the database that typically follows the network data model. (DBMSNotes.pdf, Chun",
+        "topic": "Network Database And Relational Database",
+        "documents": [
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "DBMSNotes.pdf"
+        ]
+      },
+      {
+        "query": "What is RAG?",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): RAG system has two pipelines: Offline ingestion pipeline: documents are uploaded, parsed, cleaned,. It covers RAG concepts, embeddings, chunking, vector search, multi-agent. A typical RAG system has ",
+        "topic": "RAG",
+        "documents": [
+          "AI_Knowledge_Retrieval.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "AI_Knowledge_Retrieval.pdf"
+        ]
+      },
+      {
+        "query": "Explain this",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find strong, direct information for 'Explain this' in your uploaded documents. Please clarify what specific topic or concept you would like to ask about.",
+        "topic": "RAG",
+        "documents": []
+      }
+    ],
+    "pending_clarification": null,
+    "last_topic": "RAG",
+    "last_documents": [
+      "test_document.txt",
+      "DBMS_notes.pdf",
+      "DBMSNotes.pdf",
+      "Notes.pdf",
+      "AI_Knowledge_Retrieval.pdf"
+    ]
+  },
+  "m4-opt-after": {
+    "turns": [
+      {
+        "query": "What is normalization?",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Normalization is a process used to reduce data redundancy in relational databases.",
+        "topic": "Normalization",
+        "documents": [
+          "test_document.pdf",
+          "test_document.txt",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "tell me more",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Normalization is a database design technique used to reduce data redundancy and improve data.",
+        "topic": "Tell Me More",
+        "documents": [
+          "test_document.pdf",
+          "DBMS_notes.pdf",
+          "test_document.pdf"
+        ]
+      },
+      {
+        "query": "Differentiate between network database and relational database",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Network Database | Relational Database |\n| --- | --- | --- |\n| Overview | Network Databases It is the database that typically follows the network data model. (DBMSNotes.pdf, Chun",
+        "topic": "Network Database And Relational Database",
+        "documents": [
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "DBMSNotes.pdf"
+        ]
+      },
+      {
+        "query": "What is RAG?",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): RAG system has two pipelines: Offline ingestion pipeline: documents are uploaded, parsed, cleaned,. It covers RAG concepts, embeddings, chunking, vector search, multi-agent. A typical RAG system has ",
+        "topic": "RAG",
+        "documents": [
+          "AI_Knowledge_Retrieval.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "AI_Knowledge_Retrieval.pdf"
+        ]
+      },
+      {
+        "query": "Explain this",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find strong, direct information for 'Explain this' in your uploaded documents. Please clarify what specific topic or concept you would like to ask about.",
+        "topic": "RAG",
+        "documents": []
+      }
+    ],
+    "pending_clarification": null,
+    "last_topic": "RAG",
+    "last_documents": [
+      "test_document.txt",
+      "DBMS_notes.pdf",
+      "DBMSNotes.pdf",
+      "Notes.pdf",
+      "AI_Knowledge_Retrieval.pdf"
+    ]
+  },
+  "sess-1797166681132-n4cqh": {
+    "turns": [
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. 3) Normalization is not presen DBMS. even if the word \u201cnormalization\u201d is absent from the query.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. even if the word \u201cnormalization\u201d is absent from the query. use of FDs and normalization techniques.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "explain normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. normalization is a process...\", \"page_number\": 3, \"section\": \"Normalization\", \"token_count\": 462 } {. UNIT",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "What is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. even if the word \u201cnormalization\u201d is absent from the query. use of FDs and normalization techniques.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): However, a designer can also consider the alternative.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "What is normalization",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
+        "topic": "Normalization",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "AI_Knowledge_Retrieval.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "what is field",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): field or the B field, they can differ in the C field without violating the FD. fields x and y and B has just one field y, with the same domain as in A. 4 Ratan 22 MCA 5 Vimal 26 BSC What is field is ",
+        "topic": "Field",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "primary key (clarification: what is primry key)",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): For instance, the address field of a person should not be part of the primary key, since it is. Primary key attributes are also underlined. not necessarily the primary key.",
+        "topic": "Primry Key",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf"
+        ]
+      }
+    ],
+    "pending_clarification": null,
+    "last_topic": "Primry Key",
+    "last_documents": [
+      "DBMS_notes.pdf",
+      "DBMSNotes.pdf",
+      "Notes.pdf",
+      "AI_Knowledge_Retrieval.pdf"
+    ]
+  }
+}

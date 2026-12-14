@@ -1,0 +1,16 @@
+
+# Backend framework
+fastapi
+uvicorn[standard]
+
+# Document upload and processing
+python-multipart
+pymupdf
+python-docx
+pandas
+
+# Database
+pymongo
+
+# Environment configuration
+python-dotenv

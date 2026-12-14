@@ -1,0 +1,28 @@
+﻿# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Vector DB / Local runtime data (agar local index bada ya temporary hai)
+chroma_db/
+*chroma*/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
