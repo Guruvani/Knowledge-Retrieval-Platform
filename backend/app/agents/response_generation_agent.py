@@ -7,9 +7,12 @@ class ResponseGenerationAgent:
 
     def _clean_text(self, text: str) -> str:
         s = (text or "").replace("\r", "\n")
+        # Turn pipe-separated structured fields (e.g. CSV rows) into clean sentence boundaries
+        s = re.sub(r"\s*\|\s*", ". ", s)
         s = re.sub(r"\s+", " ", s)
         s = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", s, flags=re.IGNORECASE)
-        return s.replace("|", "/").strip()
+        s = re.sub(r"\.\s*\.+", ". ", s)
+        return s.strip()
 
     def _score_sentence(self, sent: str, focus_kw: set[str], doc_rank: int) -> float:
         s = sent.strip()
@@ -31,8 +34,10 @@ class ResponseGenerationAgent:
         if focus_kw and kw_hits == 0:
             score -= 4.0
 
-        if re.search(r"\bnot presen\b", low):
-            score -= 6.0
+        if re.search(r"\b(not presen|presen dbms|stored i form)\b", low):
+            score -= 8.0
+        if re.search(r"\b(unit\s+[ivx]+|sub queries,\s*views,\s*triggers)\b", low):
+            score -= 8.0
 
         if re.search(r"\b(from the query|in the query|absent from|cosine similarity)\b", low):
             score -= 5.0
@@ -51,9 +56,20 @@ class ResponseGenerationAgent:
         for part in raw_parts:
             p = re.sub(r"^[A-Z]\.\s+", "", part.strip())
             p = re.sub(r"^\d+\)\s*", "", p).strip(" -•;:")
-            if len(p) < 20 or re.search(r"\bnot presen\b", p.lower()):
+            # Repair fragments starting with lowercase continuation words like 'leaves, flowers...'
+            if p and p[0].islower() and len(p) >= 12 and not re.match(r"^(is|are|was|were|has|have|had|can|could|will|would|may|might|to|of|in|on|for|with|and|or)\b", p.lower()):
+                p = p[0].upper() + p[1:]
+            if len(p) < 18 or re.search(r"\bnot presen\b", p.lower()):
                 continue
-            key = re.sub(r"\W+", "", p.lower())[:90]
+            # Drop JSON/metadata snippets, ellipsis-cut strings, and syllabus UNIT headings
+            if any(tok in p.lower() for tok in ['"page_number"', '"token_count"', '"section":', '} {', '...",', 'unit i:', 'unit ii:', 'unit iii:', 'unit iv:', 'unit v:']):
+                continue
+            if re.search(r"\.{2,}", part):
+                continue
+            # Drop obvious dangling fragments ending with prepositions/articles/conjunctions
+            if re.search(r"\b(the|a|an|of|to|in|for|with|and|or|by|on|at|as)$", re.sub(r"[.!?]+$", "", p), flags=re.IGNORECASE):
+                continue
+            key = re.sub(r"\W+", "", p.lower())[:100]
             if key and key not in seen:
                 seen.add(key)
                 if not p.endswith((".", "!", "?")):
@@ -146,6 +162,54 @@ class ResponseGenerationAgent:
 
         focus_kw = self._extract_focus_keywords(query, focus_topic=focus_topic)
 
+        # Guard against out-of-KB queries (e.g. 'capital of india', 'planets of solar system')
+        # when no meaningful query word appears in retrieved chunks
+        content_words = [
+            w.lower()
+            for w in re.findall(r"[A-Za-z0-9]+", query or "")
+            if len(w) > 2
+            and w.lower()
+            not in {
+                "what", "is", "are", "was", "were", "the", "a", "an", "of", "in",
+                "on", "to", "for", "and", "or", "with", "from", "by", "how", "why",
+                "when", "where", "which", "who", "tell", "me", "about", "give",
+                "explain", "describe", "define", "list", "show", "differentiate",
+                "compare", "between", "versus", "vs"
+            }
+        ]
+        if content_words and query_type != "comparative":
+            top_chunks_text = [self._clean_text(it.get("text") or "").lower() for it in results[:5]]
+            combined_ctx = " ".join(top_chunks_text)
+            matched_words = [w for w in content_words if re.search(rf"\b{re.escape(w)}\w*", combined_ctx)]
+            needed_matches = 2 if len(content_words) >= 2 else 1
+
+            # Also verify that for multi-word queries, at least one sentence in top chunks actually contains >= 2 query words together
+            all_sents = [
+                s.strip()
+                for txt in top_chunks_text
+                for s in re.split(r"(?<=[.!?])\s+", txt)
+                if s.strip()
+            ]
+            cooccurring_sent = any(
+                sum(1 for w in content_words if re.search(rf"\b{re.escape(w)}\w*", s)) >= needed_matches
+                for s in all_sents
+            )
+
+            if (len(matched_words) < needed_matches or (len(content_words) >= 2 and not cooccurring_sent)) and top_score < 0.75:
+                return {
+                    "query": query,
+                    "query_type": "ambiguous",
+                    "format": "text",
+                    "answer": (
+                        f"I could not find information about '{query}' in your active uploaded documents. "
+                        "Please ask a question related to your uploaded files or clarify your query."
+                    ),
+                    "confidence_level": "Low",
+                    "confidence_score": round(float(top_score), 4),
+                    "sources": [],
+                    "grounded": False,
+                }
+
         all_scored: list[tuple[float, str]] = []
         seen_points = set()
         sources = []
@@ -177,22 +241,59 @@ class ResponseGenerationAgent:
                     if len(detail_rows) < 4:
                         detail_rows.append(f"| Key Point #{len(detail_rows) + 1} | {pt} | {src_label} |")
 
-                lower_pt = pt.lower()
-                hit_a = any(k in lower_pt for k in kw_a) if kw_a else False
-                hit_b = any(k in lower_pt for k in kw_b) if kw_b else False
+                # Split raw_text into sentences so combined policy headings/sentences don't duplicate across both columns
+                clean_raw = self._clean_text(raw_text)
+                parts = [
+                    re.sub(r"^[A-Z]\.\s+", "", seg.strip())
+                    for seg in re.split(r"(?<=[.!?])\s+", clean_raw)
+                    if len(seg.strip()) >= 20
+                ]
+                for seg in parts:
+                    s_clean = re.sub(r"^\d+\)\s*", "", seg).strip(" -•;:")
+                    if not s_clean or re.search(r"\bnot presen\b", s_clean.lower()):
+                        continue
+                    # Trim dangling prepositions/articles from mid-chunk cutoffs
+                    s_clean = re.sub(
+                        r"\s+\b(the|a|an|of|to|in|for|with|and|or|by|on|at|as|is|are|be|been|being|that|which|who|covering)$",
+                        "",
+                        s_clean,
+                        flags=re.IGNORECASE,
+                    ).strip()
+                    if len(s_clean) < 20:
+                        continue
+                    if not s_clean.endswith((".", "!", "?")):
+                        s_clean += "."
 
-                entry = f"{pt} ({src_label})"
-                if hit_a and not hit_b:
-                    if entry not in topic_a_entries:
-                        topic_a_entries.append(entry)
-                elif hit_b and not hit_a:
-                    if entry not in topic_b_entries:
-                        topic_b_entries.append(entry)
-                elif hit_a and hit_b:
-                    if entry not in topic_a_entries:
-                        topic_a_entries.append(entry)
-                    if entry not in topic_b_entries:
-                        topic_b_entries.append(entry)
+                    s_low = s_clean.lower()
+                    # Use distinctive keywords (excluding generic 'policy') to separate Topic A vs Topic B
+                    distinct_a = [k for k in kw_a if k not in {"policy", "policies", "system", "model", "models", "database", "databases"}] or list(kw_a)
+                    distinct_b = [k for k in kw_b if k not in {"policy", "policies", "system", "model", "models", "database", "databases"}] or list(kw_b)
+
+                    h_a = any(re.search(rf"\b{re.escape(k)}\w*", s_low) for k in distinct_a) if distinct_a else False
+                    h_b = any(re.search(rf"\b{re.escape(k)}\w*", s_low) for k in distinct_b) if distinct_b else False
+
+                    # If a sentence mentions both topics, extract the sub-clause around each topic keyword
+                    if h_a and h_b:
+                        clauses = [c.strip() for c in re.split(r"\s+(?=[A-Z]{2,}(?:\s+[A-Z]{2,}){1,5}\b)|\s*;\s*", s_clean) if len(c.strip()) >= 18]
+                        for cl in clauses:
+                            if not cl.endswith((".", "!", "?")):
+                                cl += "."
+                            cl_low = cl.lower()
+                            ca = any(re.search(rf"\b{re.escape(k)}\w*", cl_low) for k in distinct_a)
+                            cb = any(re.search(rf"\b{re.escape(k)}\w*", cl_low) for k in distinct_b)
+                            cl_entry = f"{cl} ({src_label})"
+                            if ca and not cb and cl_entry not in topic_a_entries:
+                                topic_a_entries.append(cl_entry)
+                            elif cb and not ca and cl_entry not in topic_b_entries:
+                                topic_b_entries.append(cl_entry)
+                    elif h_a:
+                        s_entry = f"{s_clean} ({src_label})"
+                        if s_entry not in topic_a_entries:
+                            topic_a_entries.append(s_entry)
+                    elif h_b:
+                        s_entry = f"{s_clean} ({src_label})"
+                        if s_entry not in topic_b_entries:
+                            topic_b_entries.append(s_entry)
 
             src_key = (doc_name, chunk_num, page)
             if src_key not in seen_sources:
@@ -220,6 +321,57 @@ class ResponseGenerationAgent:
             }
 
         if query_type == "comparative" and topic_a and topic_b and not same_topic:
+            distinct_a = [k for k in kw_a if k not in {"policy", "policies", "system", "model", "models", "database", "databases"}] or list(kw_a)
+            distinct_b = [k for k in kw_b if k not in {"policy", "policies", "system", "model", "models", "database", "databases"}] or list(kw_b)
+
+            # Backfill remaining sentences from chunks/pages that already matched Topic A or Topic B
+            matched_pages_a = set()
+            matched_pages_b = set()
+            for item in results[:8]:
+                meta = item.get("metadata") or {}
+                key_doc_page = (meta.get("document_name", "unknown"), meta.get("page", 1))
+                low_txt = self._clean_text(item.get("text", "")).lower()
+                if any(re.search(rf"\b{re.escape(k)}\w*", low_txt) for k in distinct_a):
+                    matched_pages_a.add(key_doc_page)
+                if any(re.search(rf"\b{re.escape(k)}\w*", low_txt) for k in distinct_b):
+                    matched_pages_b.add(key_doc_page)
+
+            for item in results[:8]:
+                meta = item.get("metadata") or {}
+                doc_name = meta.get("document_name", "unknown")
+                chunk_num = meta.get("chunk_number")
+                page = meta.get("page", 1)
+                src_label = f"{doc_name}, Chunk #{chunk_num}, p.{page}"
+                sents = [
+                    re.sub(r"^\d+\)\s*", "", seg.strip()).strip(" -•;:")
+                    for seg in re.split(r"(?<=[.!?])\s+", self._clean_text(item.get("text", "")))
+                    if len(seg.strip()) >= 25
+                ]
+                for s_item in sents:
+                    s_clean = re.sub(
+                        r"\s+\b(the|a|an|of|to|in|for|with|and|or|by|on|at|as|is|are|be|been|being|that|which|who|covering|outlining)$",
+                        "",
+                        s_item,
+                        flags=re.IGNORECASE,
+                    ).strip()
+                    if len(s_clean) < 25 or re.search(r"\bnot presen\b", s_clean.lower()):
+                        continue
+                    if not s_clean.endswith((".", "!", "?")):
+                        s_clean += "."
+                    s_low = s_clean.lower()
+                    has_a = any(re.search(rf"\b{re.escape(k)}\w*", s_low) for k in distinct_a)
+                    has_b = any(re.search(rf"\b{re.escape(k)}\w*", s_low) for k in distinct_b)
+                    entry = f"{s_clean} ({src_label})"
+
+                    if len(topic_a_entries) < 3 and (doc_name, page) in matched_pages_a and not has_b and entry not in topic_a_entries:
+                        topic_a_entries.append(entry)
+                    if len(topic_b_entries) < 3 and (doc_name, page) in matched_pages_b and not has_a and entry not in topic_b_entries:
+                        topic_b_entries.append(entry)
+
+            if not topic_a_entries:
+                topic_a_entries.append(f"No distinct details found for {topic_a} in top retrieved chunks.")
+            if not topic_b_entries:
+                topic_b_entries.append(f"No distinct details found for {topic_b} in top retrieved chunks.")
             row_labels = ["Overview", "Key Structure & Features", "Additional Details"]
             rows = []
             max_rows = max(len(topic_a_entries), len(topic_b_entries), 1)
@@ -240,10 +392,15 @@ class ResponseGenerationAgent:
             out_format = "table"
         else:
             all_scored.sort(key=lambda x: x[0], reverse=True)
-            best_pts = [pt for sc, pt in all_scored if sc > 0][:3]
+            wants_rich = bool(re.search(r"\b(example|examples|explain|describe|detail|details|list|types|kinds|how|why|elaborate)\b", (query or "").lower()))
+            limit_pts = 6 if wants_rich else 4
+            best_pts = [pt for sc, pt in all_scored if sc > 0][:limit_pts]
+            if len(best_pts) < 2 and len(all_scored) >= 2:
+                extra = [pt for _, pt in all_scored if pt not in best_pts][: max(0, 3 - len(best_pts))]
+                best_pts.extend(extra)
             if not best_pts and all_scored:
                 best_pts = [all_scored[0][1]]
-            body = " ".join(best_pts) if best_pts else self._clean_text(results[0].get("text", ""))[:350]
+            body = " ".join(best_pts) if best_pts else self._clean_text(results[0].get("text", ""))[:600]
             answer = f"Based on your documents ({query_type} query): {body}"
             out_format = "text"
 

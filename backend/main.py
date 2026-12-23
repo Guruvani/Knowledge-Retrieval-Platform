@@ -137,29 +137,38 @@ def ask_query(payload: QueryRequest):
 
 @app.post("/ingest")
 def ingest_document(file: UploadFile = File(...), chunk_size: int = 100, overlap: int = 20):
-    filename = os.path.basename(file.filename or "")
+    filename = os.path.basename(file.filename or "").strip()
+    if not filename:
+        raise HTTPException(status_code=400, detail="Missing filename.")
+
     ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=400, detail=f"Unsupported file type: {ext}. Supported: PDF, DOCX, TXT, CSV")
 
     save_path = os.path.join(UPLOAD_DIR, filename)
-    with open(save_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    try:
+        file.file.seek(0)
+        with open(save_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
 
-    ingestion_result = process_document(file_path=save_path, chunk_size=chunk_size, overlap=overlap)
-    chunks = ingestion_result.get("chunks", [])
-    texts = [c.get("text", "") for c in chunks]
-    embeddings = embedding_service.generate_embeddings(texts) if texts else []
+        ingestion_result = process_document(file_path=save_path, chunk_size=chunk_size, overlap=overlap)
+        chunks = ingestion_result.get("chunks", [])
+        texts = [c.get("text", "") for c in chunks]
+        embeddings = embedding_service.generate_embeddings(texts) if texts else []
 
-    if chunks and embeddings:
-        vector_store.store_chunks(chunks=chunks, embeddings=embeddings)
+        if chunks and embeddings:
+            vector_store.store_chunks(chunks=chunks, embeddings=embeddings)
 
-    mongo_summary = metadata_store.save_ingestion_metadata(ingestion_result)
+        mongo_summary = metadata_store.save_ingestion_metadata(ingestion_result)
 
-    return {
-        "status": "ingested",
-        "document_name": filename,
-        "total_chunks": len(chunks),
-        "vector_store_total_chunks": vector_store.get_total_chunks(),
-        "metadata_summary": mongo_summary,
-    }
+        return {
+            "status": "ingested",
+            "document_name": filename,
+            "total_chunks": len(chunks),
+            "vector_store_total_chunks": vector_store.get_total_chunks(),
+            "metadata_summary": mongo_summary,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to ingest {filename}: {exc}") from exc

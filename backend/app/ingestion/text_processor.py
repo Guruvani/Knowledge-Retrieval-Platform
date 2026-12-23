@@ -104,14 +104,26 @@ def split_into_chunks(text, chunk_size=500, overlap=100):
             current_chunk = overlap_words
             current_length = overlap_length
 
-            # Add the current word
-            if current_length + len(word) + (
-                1 if current_chunk else 0
-            ) > chunk_size:
+            # If a single word/URL is longer than chunk_size, split it into pieces that fit
+            if len(word) > chunk_size:
+                step = max(1, chunk_size - (1 if current_chunk else 0))
+                for idx in range(0, len(word), step):
+                    part = word[idx : idx + step]
+                    add_len = len(part) + (1 if current_chunk else 0)
+                    if current_chunk and current_length + add_len > chunk_size:
+                        chunks.append(" ".join(current_chunk))
+                        current_chunk = []
+                        current_length = 0
+                        add_len = len(part)
+                    current_chunk.append(part)
+                    current_length += len(part) + (1 if len(current_chunk) > 1 else 0)
+                continue
 
-                raise ValueError(
-                    f"Word exceeds chunk size: {word}"
-                )
+            # If adding this word exceeds chunk_size, start a new chunk cleanly
+            if current_chunk and current_length + len(word) + 1 > chunk_size:
+                chunks.append(" ".join(current_chunk))
+                current_chunk = []
+                current_length = 0
 
             if current_chunk:
                 current_chunk.append(word)

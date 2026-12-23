@@ -103,24 +103,97 @@ function renderFormattedAnswer(text) {
     if (parsedRows.length > 0) {
       const [headers, ...bodyRows] = parsedRows;
       blocks.push(
-        <table key={`tbl-${blocks.length}`} className="md-table">
-          <thead>
-            <tr>
-              {headers.map((h, i) => (
-                <th key={i}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {bodyRows.map((r, rIdx) => (
-              <tr key={rIdx}>
-                {r.map((cell, cIdx) => (
-                  <td key={cIdx}>{cell}</td>
+        <div
+          key={`tbl-wrap-${blocks.length}`}
+          style={{
+            overflowX: "auto",
+            marginTop: "10px",
+            marginBottom: "12px",
+            borderRadius: "10px",
+            border: "1px solid rgba(148, 163, 184, 0.35)",
+            boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
+          }}
+        >
+          <table
+            key={`tbl-${blocks.length}`}
+            className="md-table"
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              fontSize: "13px",
+              lineHeight: "1.45",
+            }}
+          >
+            <thead>
+              <tr style={{ background: "rgba(99, 102, 241, 0.1)" }}>
+                {headers.map((h, i) => (
+                  <th
+                    key={i}
+                    style={{
+                      textAlign: "left",
+                      padding: "10px 14px",
+                      fontWeight: 700,
+                      minWidth: i === 0 ? "135px" : "180px",
+                      borderBottom: "1px solid rgba(148, 163, 184, 0.35)",
+                    }}
+                  >
+                    {h}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {bodyRows.map((r, rIdx) => (
+                <tr
+                  key={rIdx}
+                  style={{
+                    background: rIdx % 2 === 1 ? "rgba(148, 163, 184, 0.06)" : "transparent",
+                  }}
+                >
+                  {r.map((cell, cIdx) => {
+                    const raw = String(cell ?? "");
+                    const citeMatch = raw.match(/\(([^()]*Chunk #[^()]*)\)\s*$/);
+                    const mainText = citeMatch ? raw.slice(0, citeMatch.index).trim() : raw;
+                    const citeText = citeMatch ? citeMatch[1].trim() : "";
+
+                    return (
+                      <td
+                        key={cIdx}
+                        style={{
+                          padding: "10px 14px",
+                          verticalAlign: "top",
+                          fontWeight: cIdx === 0 ? 600 : 400,
+                          minWidth: cIdx === 0 ? "135px" : "180px",
+                          borderBottom:
+                            rIdx < bodyRows.length - 1
+                              ? "1px solid rgba(148, 163, 184, 0.22)"
+                              : "none",
+                        }}
+                      >
+                        <div>{mainText}</div>
+                        {citeText && (
+                          <span
+                            style={{
+                              display: "inline-block",
+                              marginTop: "6px",
+                              padding: "2px 8px",
+                              fontSize: "11px",
+                              borderRadius: "999px",
+                              background: "rgba(99, 102, 241, 0.12)",
+                              opacity: 0.9,
+                            }}
+                          >
+                            {citeText}
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       );
     }
     tableRows = [];
@@ -128,8 +201,74 @@ function renderFormattedAnswer(text) {
 
   const flushIntro = () => {
     if (introLines.length === 0) return;
-    blocks.push(<p key={`p-${blocks.length}`}>{introLines.join(" ")}</p>);
+    const joined = introLines.join(" ").replace(/\s+/g, " ").trim();
     introLines = [];
+
+    const prefixMatch = joined.match(/^(Based on your documents\s*\([^)]*\)\s*:\s*)(.+)$/i);
+    const leadPrefix = prefixMatch ? prefixMatch[1].trim() : "";
+    const bodyText = prefixMatch ? prefixMatch[2].trim() : joined;
+
+    // Detect explicit numbered/step sequences like "1. ... 2. ..." or "Step 1: ... Step 2: ..."
+    const hasExplicitSteps = /(?:^|\s)(?:step\s*\d+[:.)-]|\d+[.)])\s+/i.test(bodyText);
+
+    // For procedural responses or multi-item sequences, break into clean numbered steps (1, 2, 3...)
+    const isProceduralLead = /\(procedural[^)]*\)/i.test(leadPrefix);
+    let rawSteps = [];
+
+    if (hasExplicitSteps) {
+      rawSteps = bodyText
+        .split(/(?=(?:^|\s)(?:step\s*\d+[:.)-]|\d+[.)])\s+)/i)
+        .map((s) => s.replace(/^(?:step\s*\d+[:.)-]|\d+[.)])\s+/i, "").trim())
+        .filter(Boolean);
+    } else if (isProceduralLead) {
+      rawSteps = bodyText
+        .split(/(?:\s+[–—-]\s+|\s*;\s*|\.\s+(?=[A-Z]))/)
+        .map((s) => s.replace(/^[•·▪►]+\s*/, "").replace(/^[–—-]+\s*/, "").trim())
+        .filter((s) => s.length > 8 && !/^(mrcet|instructor\s*:)/i.test(s));
+    }
+
+    if (rawSteps.length >= 2) {
+      if (leadPrefix) {
+        blocks.push(
+          <p key={`lead-${blocks.length}`} style={{ marginBottom: "8px", fontWeight: 500 }}>
+            {leadPrefix}
+          </p>
+        );
+      }
+      blocks.push(
+        <ol
+          key={`ol-${blocks.length}`}
+          style={{
+            margin: "6px 0 12px 0",
+            paddingLeft: "20px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+        >
+          {rawSteps.map((step, idx) => {
+            const cleanStep = /[.!?]$/.test(step) ? step : `${step}.`;
+            return (
+              <li
+                key={idx}
+                style={{
+                  padding: "8px 12px",
+                  borderRadius: "8px",
+                  background: "rgba(99, 102, 241, 0.06)",
+                  borderLeft: "3px solid rgba(99, 102, 241, 0.55)",
+                  lineHeight: "1.5",
+                }}
+              >
+                {cleanStep}
+              </li>
+            );
+          })}
+        </ol>
+      );
+      return;
+    }
+
+    blocks.push(<p key={`p-${blocks.length}`}>{joined}</p>);
   };
 
   for (const line of expandedLines) {
@@ -152,11 +291,8 @@ function App() {
   const [sessionId, setSessionId] = useState(() => getOrCreateSavedSessionId());
   const [messages, setMessages] = useState(() => loadSavedMessages());
   const [questionsAskedCount, setQuestionsAskedCount] = useState(() => {
-    try {
-      return Number(localStorage.getItem(STORAGE_KEYS.QUESTIONS_COUNT) || 0);
-    } catch {
-      return 0;
-    }
+    const savedMsgs = loadSavedMessages();
+    return savedMsgs.filter((m) => m.role === "user").length;
   });
 
   const [indexedDocs, setIndexedDocs] = useState([]);
@@ -168,6 +304,10 @@ function App() {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
   const [expandedEvidenceIds, setExpandedEvidenceIds] = useState({});
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyCategory, setHistoryCategory] = useState("all");
+  const [historyUniqueOnly, setHistoryUniqueOnly] = useState(false);
+  const [historyTimeFilter, setHistoryTimeFilter] = useState("all");
 
   const [analyticsFilters, setAnalyticsFilters] = useState({
     domain: "all",
@@ -273,7 +413,7 @@ function App() {
       if (!res.ok) {
         throw new Error(data.detail || "Upload failed");
       }
-      setUploadStatus(`Indexed ${file.name} (${data.chunks_stored ?? 0} chunks)`);
+      setUploadStatus(`Indexed ${file.name} (${data.total_chunks ?? data.chunks_stored ?? data.vector_store_total_chunks ?? 0} chunks)`);
       await refreshDocuments();
       if (file.name && !isTestDocName(file.name)) {
         setSelectedDocNames((prev) =>
@@ -398,6 +538,8 @@ function App() {
     const newId = createSessionId();
     setSessionId(newId);
     setMessages([INITIAL_WELCOME_MESSAGE]);
+    setQuestionsAskedCount(0);
+    localStorage.setItem(STORAGE_KEYS.QUESTIONS_COUNT, "0");
     setExpandedEvidenceIds({});
   };
 
@@ -494,13 +636,31 @@ function App() {
     recognition.start();
   };
 
+  const dynamicDomains = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(analyticsSummary?.domains) ? analyticsSummary.domains : []),
+        ...(Array.isArray(analyticsSummary?.by_domain)
+          ? analyticsSummary.by_domain.map((item) => item?.domain || item?.name)
+          : []),
+        ...indexedDocs
+          .map((d) => {
+            const raw = String(d?.domain || d?.document_name || d?.name || "").replace(/\.[^.]+$/, "");
+            const cleaned = raw.replace(/[_-]+/g, " ").trim();
+            return cleaned ? cleaned.replace(/\b\w/g, (ch) => ch.toUpperCase()) : "";
+          })
+          .filter(Boolean),
+      ].filter((val) => typeof val === "string" && val.trim() && val.trim().toLowerCase() !== "all")
+    )
+  );
+
+  const userMessages = messages.filter((m) => m.role === "user");
   const totalChunks = indexedDocs.reduce((acc, d) => acc + (Number(d.chunks) || 0), 0);
   const stats = {
     docsUploaded: indexedDocs.length,
-    questionsAsked: questionsAskedCount,
+    questionsAsked: userMessages.length,
     knowledgeSources: totalChunks,
   };
-  const userMessages = messages.filter((m) => m.role === "user");
 
   return (
     <div className="app-container">
@@ -919,46 +1079,199 @@ function App() {
           </section>
         )}
 
-        {activeTab === "history" && (
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Chat History</h2>
-                <p>Saved across refreshes. Click any previous question to run it again.</p>
+        {activeTab === "history" && (() => {
+          const seenTexts = new Set();
+          const filteredHistory = userMessages.filter((item) => {
+            const rawText = String(item?.text || "").trim();
+            const lower = rawText.toLowerCase();
+
+            if (historySearch.trim() && !lower.includes(historySearch.trim().toLowerCase())) {
+              return false;
+            }
+
+            const isComparative = /\b(differentiate|compare|comparison|versus|vs\.?|difference between)\b/i.test(rawText);
+            const isProcedural = /\b(how|steps?|process|procedure|guide|workflow|algorithm)\b/i.test(rawText);
+
+            if (historyCategory === "comparative") {
+              if (!isComparative) return false;
+            } else if (historyCategory === "procedural") {
+              if (!isProcedural) return false;
+            } else if (historyCategory === "factual") {
+              if (isComparative || isProcedural) return false;
+            }
+
+            if (historyTimeFilter !== "all") {
+              const rawTs =
+                item?.timestamp ||
+                item?.created_at ||
+                item?.createdAt ||
+                item?.time ||
+                (typeof item?.id === "number" && item.id > 1e12 ? item.id : null);
+              const ts = rawTs ? new Date(rawTs).getTime() : NaN;
+              if (!Number.isNaN(ts)) {
+                const now = Date.now();
+                const ageMs = now - ts;
+                const oneHour = 60 * 60 * 1000;
+                const oneDay = 24 * oneHour;
+                const sevenDays = 7 * oneDay;
+
+                if (historyTimeFilter === "1h" && ageMs > oneHour) return false;
+                if (historyTimeFilter === "today" && ageMs > oneDay) return false;
+                if (historyTimeFilter === "7d" && ageMs > sevenDays) return false;
+                if (historyTimeFilter === "older" && ageMs <= sevenDays) return false;
+              }
+            }
+
+            if (historyUniqueOnly) {
+              if (seenTexts.has(lower)) return false;
+              seenTexts.add(lower);
+            }
+
+            return true;
+          });
+
+          const hasActiveFilter =
+            Boolean(historySearch.trim()) ||
+            historyCategory !== "all" ||
+            historyTimeFilter !== "all" ||
+            historyUniqueOnly;
+
+          return (
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Chat History</h2>
+                  <p>Saved across refreshes. Click any previous question to run it again.</p>
+                </div>
+                {userMessages.length > 0 && (
+                  <button
+                    type="button"
+                    className="delete-doc-btn"
+                    onClick={handleNewChat}
+                  >
+                    Clear History
+                  </button>
+                )}
               </div>
+
               {userMessages.length > 0 && (
-                <button
-                  type="button"
-                  className="delete-doc-btn"
-                  onClick={handleNewChat}
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "10px",
+                    alignItems: "center",
+                    marginBottom: "14px",
+                  }}
                 >
-                  Clear History
-                </button>
-              )}
-            </div>
-            {userMessages.length === 0 ? (
-              <p className="empty-state">No questions asked yet.</p>
-            ) : (
-              <ul className="doc-list">
-                {userMessages.map((item) => (
-                  <li key={item.id} className="doc-item">
-                    <span>{item.text}</span>
+                  <input
+                    type="text"
+                    value={historySearch}
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                    placeholder="Search previous questions..."
+                    style={{
+                      flex: "1 1 220px",
+                      padding: "8px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(148, 163, 184, 0.45)",
+                      fontSize: "13px",
+                    }}
+                  />
+
+                  <select
+                    value={historyCategory}
+                    onChange={(e) => setHistoryCategory(e.target.value)}
+                    style={{
+                      padding: "8px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(148, 163, 184, 0.45)",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <option value="all">All Questions</option>
+                    <option value="comparative">Comparative</option>
+                    <option value="procedural">Procedural</option>
+                    <option value="factual">Factual</option>
+                  </select>
+
+                  <select
+                    value={historyTimeFilter}
+                    onChange={(e) => setHistoryTimeFilter(e.target.value)}
+                    style={{
+                      padding: "8px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(148, 163, 184, 0.45)",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <option value="all">All Time</option>
+                    <option value="1h">Last 1 Hour</option>
+                    <option value="today">Today (24h)</option>
+                    <option value="7d">Last 7 Days</option>
+                    <option value="older">Older than 7 Days</option>
+                  </select>
+
+                  <label
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "13px",
+                      cursor: "pointer",
+                      userSelect: "none",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={historyUniqueOnly}
+                      onChange={(e) => setHistoryUniqueOnly(e.target.checked)}
+                    />
+                    Hide duplicates
+                  </label>
+
+                  {hasActiveFilter && (
                     <button
                       type="button"
-                      className="chip-btn"
+                      className="mini-action-btn"
                       onClick={() => {
-                        setActiveTab("dashboard");
-                        askQuestion(item.text);
+                        setHistorySearch("");
+                        setHistoryCategory("all");
+                        setHistoryTimeFilter("all");
+                        setHistoryUniqueOnly(false);
                       }}
                     >
-                      Ask Again
+                      Reset Filters
                     </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
+                  )}
+                </div>
+              )}
+
+              {userMessages.length === 0 ? (
+                <p className="empty-state">No questions asked yet.</p>
+              ) : filteredHistory.length === 0 ? (
+                <p className="empty-state">No matching questions found for the selected filter.</p>
+              ) : (
+                <ul className="doc-list">
+                  {filteredHistory.map((item) => (
+                    <li key={item.id} className="doc-item">
+                      <span>{item.text}</span>
+                      <button
+                        type="button"
+                        className="chip-btn"
+                        onClick={() => {
+                          setActiveTab("dashboard");
+                          askQuestion(item.text);
+                        }}
+                      >
+                        Ask Again
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })()}
 
         {activeTab === "analytics" && (
           <section className="panel">
@@ -982,10 +1295,11 @@ function App() {
                 onChange={(e) => setAnalyticsFilters((p) => ({ ...p, domain: e.target.value }))}
               >
                 <option value="all">All Domains</option>
-                <option value="Database Systems">Database Systems</option>
-                <option value="AI & Knowledge Retrieval">AI & Knowledge Retrieval</option>
-                <option value="Cloud & Infrastructure">Cloud & Infrastructure</option>
-                <option value="General / Unmapped">General / Unmapped</option>
+                {dynamicDomains.map((dom) => (
+                  <option key={dom} value={dom}>
+                    {dom}
+                  </option>
+                ))}
               </select>
 
               <select
@@ -1040,6 +1354,114 @@ function App() {
                     <p>{knowledgeGaps?.unique_gap_topics ?? 0} unique gap themes</p>
                   </div>
                 </div>
+
+                {(() => {
+                  const totalQ = Math.max(0, Number(analyticsSummary.total_queries) || 0);
+                  const clarifQ = Math.max(0, Number(analyticsSummary.clarification_count) || 0);
+                  const gapQ = Math.max(0, Number(analyticsSummary.unanswered_or_low_confidence_count) || 0);
+                  const successQ = Math.max(0, totalQ - Math.max(clarifQ, gapQ));
+
+                  const rawAvg = Number(analyticsSummary.average_confidence_score) || 0;
+                  const confPct = Math.max(0, Math.min(100, Math.round(rawAvg <= 1 ? rawAvg * 100 : rawAvg)));
+
+                  const bars = [
+                    { label: "Answered / Grounded", value: successQ, color: "#2563eb" },
+                    { label: "Clarifications", value: clarifQ, color: "#d97706" },
+                    { label: "Low-Conf / Gaps", value: gapQ, color: "#dc2626" },
+                  ];
+                  const maxVal = Math.max(1, totalQ, ...bars.map((b) => b.value));
+
+                  const radius = 34;
+                  const circumference = 2 * Math.PI * radius;
+                  const successRatio = totalQ > 0 ? Math.min(1, Math.max(0, successQ / totalQ)) : 0;
+                  const dashOffset = circumference * (1 - successRatio);
+
+                  return (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                        gap: "16px",
+                        marginTop: "18px",
+                        marginBottom: "8px",
+                      }}
+                    >
+                      <div className="stat-card" style={{ padding: "16px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                          <strong>Query Distribution</strong>
+                          <span style={{ fontSize: "12px", opacity: 0.75 }}>{totalQ} total</span>
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                          {bars.map((b) => {
+                            const widthPct = Math.round((b.value / maxVal) * 100);
+                            return (
+                              <div key={b.label}>
+                                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "4px" }}>
+                                  <span>{b.label}</span>
+                                  <strong>{b.value}</strong>
+                                </div>
+                                <svg width="100%" height="10" style={{ display: "block", borderRadius: "999px", background: "rgba(148, 163, 184, 0.2)" }}>
+                                  <rect
+                                    x="0"
+                                    y="0"
+                                    width={`${widthPct}%`}
+                                    height="10"
+                                    rx="5"
+                                    fill={b.color}
+                                  />
+                                </svg>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="stat-card" style={{ padding: "16px", display: "flex", alignItems: "center", gap: "16px" }}>
+                        <svg width="88" height="88" viewBox="0 0 88 88" style={{ flexShrink: 0 }}>
+                          <circle
+                            cx="44"
+                            cy="44"
+                            r={radius}
+                            fill="none"
+                            stroke="rgba(148, 163, 184, 0.25)"
+                            strokeWidth="9"
+                          />
+                          <circle
+                            cx="44"
+                            cy="44"
+                            r={radius}
+                            fill="none"
+                            stroke="#16a34a"
+                            strokeWidth="9"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={dashOffset}
+                            strokeLinecap="round"
+                            transform="rotate(-90 44 44)"
+                          />
+                          <text
+                            x="44"
+                            y="48"
+                            textAnchor="middle"
+                            fontSize="14"
+                            fontWeight="700"
+                            fill="currentColor"
+                          >
+                            {confPct}%
+                          </text>
+                        </svg>
+                        <div style={{ flex: 1 }}>
+                          <strong>Confidence &amp; Resolution</strong>
+                          <p style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", marginBottom: "8px" }}>
+                            Avg Confidence Score: {analyticsSummary.average_confidence_score ?? 0}
+                          </p>
+                          <p style={{ fontSize: "12px", opacity: 0.8, margin: 0 }}>
+                            Gap Topics Tracked: {knowledgeGaps?.unique_gap_topics ?? 0}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <h3>Detected Knowledge Gaps</h3>
                 {knowledgeGaps?.gaps && knowledgeGaps.gaps.length > 0 ? (
