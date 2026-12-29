@@ -19,3 +19,4 @@ python-dotenv
 # Embeddings (CPU-only torch to keep build small on Render)
 torch
 sentence-transformers
+chromadb
