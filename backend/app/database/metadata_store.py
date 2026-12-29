@@ -1,9 +1,10 @@
-from datetime import datetime, timezone
+import os
 from pymongo import MongoClient
 
 
 class MetadataStore:
-    def __init__(self, uri: str = "mongodb://localhost:27017/", db_name: str = "rag_system"):
+    def __init__(self, uri: str | None = None, db_name: str = "rag_system"):
+        uri = uri or os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or "mongodb://localhost:27017/"
         self.client = MongoClient(uri, serverSelectionTimeoutMS=3000)
         self.db = self.client[db_name]
         self.documents = self.db["documents"]

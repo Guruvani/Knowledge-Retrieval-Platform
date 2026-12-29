@@ -202,165 +202,291 @@
   "sess-1797166681132-n4cqh": {
     "turns": [
       {
-        "query": "what is normalization",
+        "query": "what are objectives",
         "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. 3) Normalization is not presen DBMS. even if the word \u201cnormalization\u201d is absent from the query.",
-        "topic": "Normalization",
+        "answer_preview": "Based on your documents (factual query): incentive, and recognition. g) Look forward, plan ahead for more and better things. the vision, ethics and mission of the organization and also It is created to build and maintain the.",
+        "topic": "Objectives",
         "documents": [
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
           "DBMS_notes.pdf",
+          "HRpolicies.pdf"
+        ]
+      },
+      {
+        "query": "differentiate relational database and network database",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Relational Database | Network Database |\n| --- | --- | --- |\n| Overview | Not found in retrieved chunks. | Network Databases It is the database that typically follows the network",
+        "topic": "Relational Database And Network Database",
+        "documents": [
           "DBMSNotes.pdf",
           "Notes.pdf",
+          "DBMSNotes.pdf",
+          "Notes.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "Differentiate ADAPTIVE WORK CULTURE POLICY and SEPARATION POLICY",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Adaptive Work Culture Policy | Separation Policy |\n| --- | --- | --- |\n| Overview | ADAPTIVE WORK CULTURE POLICY Work offices look a little different. (HRpolicies.pdf, Chunk #17,",
+        "topic": "ADAPTIVE WORK CULTURE POLICY and",
+        "documents": [
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
+        ]
+      },
+      {
+        "query": "How does normalization reduce data redundancy in relational databases?",
+        "query_type": "procedural",
+        "answer_preview": "Based on your documents (procedural query): Consistency : By eliminating data redundancy, we greatly reduce the opportunities for inconsistency. a database avoid repeated data?\u201d may retrieve a passage describing database normalization even ",
+        "topic": "Normalization Reduce Data Redundancy",
+        "documents": [
           "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
-        ]
-      },
-      {
-        "query": "what is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. even if the word \u201cnormalization\u201d is absent from the query. use of FDs and normalization techniques.",
-        "topic": "Normalization",
-        "documents": [
-          "DBMS_notes.pdf",
           "DBMSNotes.pdf",
           "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "DBMS_notes.pdf",
+          "DBMSNotes.pdf"
         ]
       },
       {
-        "query": "explain normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. normalization is a process...\", \"page_number\": 3, \"section\": \"Normalization\", \"token_count\": 462 } {. UNIT",
-        "topic": "Normalization",
+        "query": "Differentiate ADAPTIVE WORK CULTURE POLICY and SEPARATION POLICY",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Adaptive Work Culture Policy | Separation Policy |\n| --- | --- | --- |\n| Overview | ADAPTIVE WORK CULTURE POLICY Work offices look a little different. (HRpolicies.pdf, Chunk #17,",
+        "topic": "ADAPTIVE WORK CULTURE POLICY and",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "What is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. even if the word \u201cnormalization\u201d is absent from the query. use of FDs and normalization techniques.",
-        "topic": "Normalization",
+        "query": "Differentiate ADAPTIVE WORK CULTURE POLICY and SEPARATION POLICY",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Adaptive Work Culture Policy | Separation Policy |\n| --- | --- | --- |\n| Overview | to stick to the traditional work patterns either. (HRpolicies.pdf, Chunk #2, p.10) | No dedica",
+        "topic": "ADAPTIVE WORK CULTURE POLICY and",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "what is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
-        "topic": "Normalization",
+        "query": "Differentiate ADAPTIVE WORK CULTURE POLICY and SEPARATION POLICY",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Adaptive Work Culture Policy | Separation Policy |\n| --- | --- | --- |\n| Overview | ADAPTIVE WORK CULTURE POLICY Work offices look a little different. (HRpolicies.pdf, Chunk #17,",
+        "topic": "ADAPTIVE WORK CULTURE POLICY and",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "what is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): However, a designer can also consider the alternative.",
-        "topic": "Normalization",
+        "query": "Differentiate ADAPTIVE WORK CULTURE POLICY and SEPARATION POLICY",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Adaptive Work Culture Policy | Separation Policy |\n| --- | --- | --- |\n| Overview | Work offices look a little different. (HRpolicies.pdf, Chunk #17, p.9) | No dedicated details ",
+        "topic": "ADAPTIVE WORK CULTURE POLICY and",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "what is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
-        "topic": "Normalization",
+        "query": "Differentiate ADAPTIVE WORK CULTURE POLICY and SEPARATION POLICY",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Adaptive Work Culture Policy | Separation Policy |\n| --- | --- | --- |\n| Overview | Work offices look a little different to stick to the traditional work patterns either. (HRpoli",
+        "topic": "ADAPTIVE WORK CULTURE POLICY and",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "what is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
-        "topic": "Normalization",
+        "query": "Differentiate separation policy and adaptive work culture policy",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Separation Policy | Adaptive Work Culture Policy |\n| --- | --- | --- |\n| Overview | A Termination and Separation Policy is a crucial HR guideline outlining the will be dealt with",
+        "topic": "Separation Policy And Adaptive Work",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "what is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and.",
-        "topic": "Normalization",
+        "query": "compare separation policy and adaptive work culture policy",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Separation Policy | Adaptive Work Culture Policy |\n| --- | --- | --- |\n| Overview | A Termination and Separation Policy is a crucial HR guideline outlining the will be dealt with",
+        "topic": "Separation Policy And Adaptive Work",
         "documents": [
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       },
       {
-        "query": "What is normalization",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): NORMALIZATION Having covered the concepts needed to understand the role of normal forms and. use of FDs and normalization techniques. even if the word \u201cnormalization\u201d is absent from the query.",
-        "topic": "Normalization",
+        "query": "Differentiate maternity leave policy and adaptive work culture policy",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Maternity Leave Policy | Adaptive Work Culture Policy |\n| --- | --- | --- |\n| Overview | Every organization employing more than 10 act, 2017. (HRpolicies.pdf, Chunk #15, p.6) | W",
+        "topic": "Maternity Leave Policy And Adaptive",
         "documents": [
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "AI_Knowledge_Retrieval.pdf",
-          "DBMS_notes.pdf"
-        ]
-      },
-      {
-        "query": "what is field",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): field or the B field, they can differ in the C field without violating the FD. fields x and y and B has just one field y, with the same domain as in A. 4 Ratan 22 MCA 5 Vimal 26 BSC What is field is ",
-        "topic": "Field",
-        "documents": [
-          "DBMS_notes.pdf",
-          "DBMS_notes.pdf",
-          "DBMSNotes.pdf",
-          "Notes.pdf",
-          "DBMS_notes.pdf"
-        ]
-      },
-      {
-        "query": "primary key (clarification: what is primry key)",
-        "query_type": "factual",
-        "answer_preview": "Based on your documents (factual query): For instance, the address field of a person should not be part of the primary key, since it is. Primary key attributes are also underlined. not necessarily the primary key.",
-        "topic": "Primry Key",
-        "documents": [
-          "DBMS_notes.pdf",
-          "DBMS_notes.pdf",
-          "DBMS_notes.pdf",
-          "DBMS_notes.pdf",
-          "DBMS_notes.pdf"
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
         ]
       }
     ],
     "pending_clarification": null,
-    "last_topic": "Primry Key",
+    "last_topic": "Maternity Leave Policy And Adaptive",
     "last_documents": [
       "DBMS_notes.pdf",
       "DBMSNotes.pdf",
       "Notes.pdf",
-      "AI_Knowledge_Retrieval.pdf"
+      "AI_Knowledge_Retrieval.pdf",
+      "HRpolicies.pdf"
+    ]
+  },
+  "sess-1797330667238-dg3gi": {
+    "turns": [
+      {
+        "query": "tell about consumer protection act",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'tell about consumer protection act' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "Consumer Protection Act",
+        "documents": []
+      },
+      {
+        "query": "Explain plant morphology",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): Topic: Plant Morphology. Axis of the plant. That studies the external form and structure of plants, including roots, stems, leaves, flowers,. Leaves, flowers, fruits and seeds. Subtopic: Introduction",
+        "topic": "Plant Morphology",
+        "documents": [
+          "plant_morphology.csv",
+          "plant_morphology.csv",
+          "plant_morphology.csv"
+        ]
+      },
+      {
+        "query": "What are the steps in a cost based query optimization",
+        "query_type": "procedural",
+        "answer_preview": "Based on your documents (procedural query): MRCET Cost-based query Optimization. Operation \u2013 Relational Query Optimization \u2013 Transacting SQL queries \u2013 Estimating the cost \u2013. Plan \uf07d To find the least-costly query-evaluation plan, the optimiz",
+        "topic": "Steps In A Cost Based",
+        "documents": [
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf",
+          "DBMS_notes.pdf"
+        ]
+      },
+      {
+        "query": "Differentiate leave policy and adaptive work culture policy",
+        "query_type": "comparative",
+        "answer_preview": "Based on your documents (comparative comparison):\n\n| Aspect | Leave Policy | Adaptive Work Culture Policy |\n| --- | --- | --- |\n| Overview | The leave policy is created to give employees a clear picture of the number of leaves an employee. ",
+        "topic": "Leave Policy And Adaptive Work",
+        "documents": [
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf",
+          "HRpolicies.pdf"
+        ]
+      },
+      {
+        "query": "Capital of India",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'Capital of India' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "Capital of India",
+        "documents": []
+      },
+      {
+        "query": "Tell about consumer protection act",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): The Consumer Protection Act, 2019 is a law in India that protects buyers from unfair trade. of Consumer Affairs Consumer Protection Act Key Highlights \u2022 Digital & Modern Coverage: Covers. Consumer ri",
+        "topic": "Consumer Protection Act",
+        "documents": [
+          "CPA.txt",
+          "CPA.txt",
+          "CPA.txt",
+          "CPA.txt",
+          "CPA.txt"
+        ]
+      },
+      {
+        "query": "Tell more",
+        "query_type": "factual",
+        "answer_preview": "Based on your documents (factual query): of Consumer Affairs Consumer Protection Act Key Highlights \u2022 Digital & Modern Coverage: Covers. The Consumer Protection Act, 2019 is a law in India that protects buyers from unfair trade. [2] (https:",
+        "topic": "Tell more",
+        "documents": [
+          "CPA.txt",
+          "CPA.txt",
+          "CPA.txt",
+          "CPA.txt",
+          "CPA.txt"
+        ]
+      },
+      {
+        "query": "planets of solar systems",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'planets of solar systems' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "Planets Of Solar Systems",
+        "documents": []
+      },
+      {
+        "query": "Tell about international news",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'Tell about international news' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "International News",
+        "documents": []
+      },
+      {
+        "query": "planets of solar systems",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'planets of solar systems' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "Planets Of Solar Systems",
+        "documents": []
+      },
+      {
+        "query": "planets of solar systems",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'planets of solar systems' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "Planets Of Solar Systems",
+        "documents": []
+      },
+      {
+        "query": "Tell about international news",
+        "query_type": "ambiguous",
+        "answer_preview": "I could not find information about 'Tell about international news' in your active uploaded documents. Please ask a question related to your uploaded files or clarify your query.",
+        "topic": "International News",
+        "documents": []
+      }
+    ],
+    "pending_clarification": null,
+    "last_topic": "International News",
+    "last_documents": [
+      "plant_morphology.csv",
+      "Psychology.docx",
+      "CPA.txt",
+      "HRpolicies.pdf",
+      "DBMS_notes.pdf"
     ]
   }
 }

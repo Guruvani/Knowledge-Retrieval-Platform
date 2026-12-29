@@ -1,0 +1,33 @@
+﻿Topic,Description,Category,Subtopic,Examples
+Plant Morphology,"Plant morphology is the branch of botany that studies the external form and structure of plants, including roots, stems, leaves, flowers, fruits and seeds.",Botany,Introduction,Whole plant
+Root System,The root system usually develops from the radicle of the embryo and anchors the plant in the soil. It also absorbs water and mineral nutrients.,Botany,Vegetative organ,Primary root and lateral roots
+Tap Root System,"In a tap root system, the primary root remains prominent and gives rise to smaller lateral roots. It is commonly found in dicot plants.",Botany,Root types,"Mustard, pea, carrot"
+Fibrous Root System,"In a fibrous root system, many thin roots of similar size arise from the base of the stem. It is commonly found in monocot plants.",Botany,Root types,"Wheat, rice, grass"
+Adventitious Roots,"Adventitious roots arise from plant parts other than the radicle, such as stems or leaves. They may provide support, storage or vegetative propagation.",Botany,Root modifications,"Banyan, maize, sweet potato"
+Root Modifications,"Roots may become modified to perform special functions such as storage of food, mechanical support and respiration.",Botany,Root modifications,"Carrot, turnip, banyan, mangroves"
+Stem,"The stem develops from the plumule and forms the ascending axis of the plant. It bears branches, leaves, flowers and fruits and conducts water, minerals and food.",Botany,Vegetative organ,Main stem and branches
+Stem Nodes and Internodes,A node is the region of the stem where leaves or branches arise. An internode is the portion of the stem between two successive nodes.,Botany,Stem structure,Visible on many herbaceous stems
+Stem Modifications,"Stems may be modified for storage, support, protection, photosynthesis and vegetative propagation.",Botany,Stem modifications,"Potato, ginger, grapevine, cactus"
+Underground Stem,Underground stems grow below the soil and commonly store food and help in perennation and vegetative propagation.,Botany,Stem modifications,"Potato tuber, ginger rhizome, onion bulb"
+Aerial Stem Modification,Some aerial stems are modified into structures such as tendrils for climbing or thorns for protection.,Botany,Stem modifications,"Grapevine tendrils, Citrus thorns"
+Leaf,"A leaf is a lateral, generally flattened structure arising from a stem node. It is the main site of photosynthesis and also helps in transpiration and gas exchange.",Botany,Vegetative organ,"Mango, hibiscus, grass"
+Parts of a Leaf,"A typical leaf consists of a leaf base, petiole and lamina. Stipules may also be present at the leaf base in some plants.",Botany,Leaf structure,Hibiscus leaf
+Venation,Venation is the arrangement of veins and veinlets in the leaf lamina. The two common patterns are reticulate venation and parallel venation.,Botany,Leaf structure,Reticulate in mango; parallel in grass
+Reticulate Venation,"In reticulate venation, veins and veinlets form a network across the leaf lamina. It is commonly found in dicot plants.",Botany,Venation,"Mango, peepal"
+Parallel Venation,"In parallel venation, veins run parallel to one another along the leaf lamina. It is commonly found in monocot plants.",Botany,Venation,"Wheat, banana"
+Phyllotaxy,"Phyllotaxy refers to the arrangement of leaves on the stem or branch. Common types include alternate, opposite and whorled arrangements.",Botany,Leaf arrangement,"China rose, guava, Alstonia"
+Simple Leaf,"A simple leaf has a single, undivided lamina. The lamina may be lobed, but the cuts do not reach the midrib or petiole.",Botany,Leaf types,"Mango, guava"
+Compound Leaf,"A compound leaf has a lamina divided into distinct leaflets. The axillary bud is present at the base of the whole leaf, not at the base of each leaflet.",Botany,Leaf types,"Neem, silk cotton"
+Inflorescence,Inflorescence is the arrangement of flowers on the floral axis. The two main types are racemose and cymose.,Botany,Reproductive structure,"Mustard, jasmine"
+Racemose Inflorescence,"In racemose inflorescence, the main axis continues to grow and does not terminate in a flower. Flowers are generally arranged in acropetal order.",Botany,Inflorescence types,"Mustard, radish"
+Cymose Inflorescence,"In cymose inflorescence, the main axis terminates in a flower, limiting its growth. Flowers are generally arranged in basipetal order.",Botany,Inflorescence types,"Jasmine, bougainvillea"
+Flower,"A flower is the reproductive structure of angiosperms. A typical complete flower has four whorls: calyx, corolla, androecium and gynoecium.",Botany,Reproductive organ,"Hibiscus, mustard"
+Calyx,The calyx is the outermost floral whorl and is made up of sepals. Sepals commonly protect the flower during the bud stage.,Botany,Flower whorls,Hibiscus
+Corolla,The corolla is the floral whorl made up of petals. Petals are often coloured and may help attract pollinators.,Botany,Flower whorls,"Hibiscus, mustard"
+Androecium,The androecium is the male reproductive whorl of a flower and consists of stamens. Each typical stamen has a filament and anther.,Botany,Flower whorls,Hibiscus
+Gynoecium,"The gynoecium is the female reproductive whorl of a flower. It consists of one or more carpels, each typically having stigma, style and ovary.",Botany,Flower whorls,"Hibiscus, mustard"
+Ovary Position,"Based on the position of the ovary in relation to other floral parts, flowers may be hypogynous, perigynous or epigynous.",Botany,Flower structure,"Mustard, rose, guava"
+Fruit,A fruit is generally the mature or ripened ovary formed after fertilisation. It protects the seeds and may help in their dispersal.,Botany,Reproductive structure,"Mango, tomato, pea"
+Seed,"A seed is a mature fertilised ovule. It generally contains an embryo, stored food or food-storage tissue, and a protective seed coat.",Botany,Reproductive structure,"Bean, maize"
+Monocot Seed,"A monocot seed has one cotyledon. In many cereals such as maize, the endosperm remains the main food-storage tissue.",Botany,Seed structure,Maize
+Dicot Seed,"A dicot seed has two cotyledons. In many dicot seeds such as bean, food is stored in the cotyledons.",Botany,Seed structure,"Bean, pea"
