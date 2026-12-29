@@ -14,3 +14,4 @@ pymongo
 
 # Environment configuration
 python-dotenv
+sentence-transformers
