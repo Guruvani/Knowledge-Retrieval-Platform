@@ -1,4 +1,25 @@
-﻿--extra-index-url https://download.pytorch.org/whl/cpu
+﻿# --extra-index-url https://download.pytorch.org/whl/cpu
+
+# # Backend framework
+# fastapi
+# uvicorn[standard]
+
+# # Document upload and processing
+# python-multipart
+# pymupdf
+# python-docx
+# pandas
+
+# # Database
+# pymongo
+
+# # Environment configuration
+# python-dotenv
+
+# # Embeddings (CPU-only torch to keep build small on Render)
+# torch
+# sentence-transformers
+# chromadb
 
 # Backend framework
 fastapi
@@ -12,11 +33,7 @@ pandas
 
 # Database
 pymongo
+chromadb
 
 # Environment configuration
 python-dotenv
-
-# Embeddings (CPU-only torch to keep build small on Render)
-torch
-sentence-transformers
-chromadb
