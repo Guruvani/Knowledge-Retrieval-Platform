@@ -1,3 +1,4 @@
+﻿--extra-index-url https://download.pytorch.org/whl/cpu
 
 # Backend framework
 fastapi
@@ -14,4 +15,7 @@ pymongo
 
 # Environment configuration
 python-dotenv
+
+# Embeddings (CPU-only torch to keep build small on Render)
+torch
 sentence-transformers
