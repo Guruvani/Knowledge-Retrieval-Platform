@@ -1,6 +1,6 @@
 import os
-from datetime import datetime
-from pymongo import MongoClient
+from datetime import datetime, timezone
+from pymongo import MongoClient # type: ignore
 
 
 class MetadataStore:
