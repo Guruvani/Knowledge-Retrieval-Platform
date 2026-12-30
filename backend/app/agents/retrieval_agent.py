@@ -76,11 +76,16 @@ class RetrievalAgent:
         final_limit = max(top_k, 5) if query_type == "comparative" else top_k
         selected = filtered[:final_limit]
 
+        print(f"[DEBUG] query={query!r} | ranked={len(ranked)} | filtered={len(filtered)}")
+        
+        if not selected and ranked:
+            selected = ranked[:3]
+    
         return {
             "query": query,
             "query_type": query_type,
             "total_candidates": len(ranked),
-            "filtered_out_count": len(ranked) - len(filtered),
+            "filtered_out_count": max(0, len(ranked) - len(selected)),
             "results": selected,
             "has_relevant_context": len(selected) > 0,
         }
