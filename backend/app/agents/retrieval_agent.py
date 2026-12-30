@@ -1,91 +1,82 @@
-﻿import re
+﻿from app.services.embedding_service import EmbeddingService
+from app.services.vector_store import VectorStore
 
 
 class RetrievalAgent:
-    def __init__(self, vector_store, embedding_service, score_threshold: float = 0.05):
-        self.vector_store = vector_store
-        self.embedding_service = embedding_service
-        self.score_threshold = score_threshold
+    def __init__(self, embedding_service=None, vector_store=None, max_distance: float = 1.8):
+        self.embedding_service = embedding_service or EmbeddingService()
+        self.vector_store = vector_store or VectorStore()
+        self.max_distance = max_distance
 
-    def _split_comparison_topics(self, query: str) -> tuple[str | None, str | None]:
-        q = (query or "").strip()
-        patterns = [
-            r"(?:differentiate|compare|contrast|distinguish)\s+(?:between\s+)?(.+?)\s+(?:and|vs\.?|versus)\s+(.+)",
-            r"(?:difference|differences)\s+between\s+(.+?)\s+and\s+(.+)",
-            r"(.+?)\s+(?:vs\.?|versus)\s+(.+)",
-        ]
-        for pat in patterns:
-            m = re.search(pat, q, flags=re.IGNORECASE)
-            if m:
-                t1 = re.sub(r"[?.!]+$", "", m.group(1)).strip(" :,-")
-                t2 = re.sub(r"[?.!]+$", "", m.group(2)).strip(" :,-")
-                if t1 and t2 and t1.lower() != t2.lower():
-                    return t1, t2
-        return None, None
+    def retrieve(
+        self,
+        query: str,
+        top_k: int = 3,
+        query_info: dict | None = None,
+        allowed_documents: list[str] | None = None,
+    ) -> dict:
+        cleaned_query = (query or "").strip()
+        if not cleaned_query:
+            return {
+                "query": query,
+                "query_type": (query_info or {}).get("query_type", "unknown"),
+                "results": [],
+                "filtered_out_count": 0,
+                "has_relevant_context": False,
+            }
 
-    def _query_single(self, text: str, top_k: int) -> list[dict]:
-        query_embedding = self.embedding_service.embed_query(text)
-        raw = self.vector_store.query(query_embedding=query_embedding, top_k=top_k)
+        query_embedding = self.embedding_service.generate_embedding(cleaned_query)
+        raw = self.vector_store.search_similar(
+            query_embedding=query_embedding,
+            top_k=top_k,
+            document_names=allowed_documents,
+        )
 
-        documents = raw.get("documents", [[]])[0]
-        metadatas = raw.get("metadatas", [[]])[0]
-        distances = raw.get("distances", [[]])[0]
-        ids = raw.get("ids", [[]])[0]
+        docs = (raw or {}).get("documents", [[]])[0] or []
+        metas = (raw or {}).get("metadatas", [[]])[0] or []
+        dists = (raw or {}).get("distances", [[]])[0] or []
 
-        items = []
-        for idx, doc_text in enumerate(documents):
-            meta = metadatas[idx] if idx < len(metadatas) and metadatas[idx] else {}
-            dist = distances[idx] if idx < len(distances) else 1.0
-            doc_id = ids[idx] if idx < len(ids) else f"chunk_{idx}"
+        all_candidates = []
+        ranked_results = []
+        filtered_out = 0
 
-            relevance = max(0.0, round(1.0 - float(dist), 4))
-            items.append({
-                "id": doc_id,
+        for idx, doc_text in enumerate(docs):
+            dist = float(dists[idx]) if idx < len(dists) else 1.0
+            meta = dict(metas[idx]) if idx < len(metas) and isinstance(metas[idx], dict) else {}
+
+            relevance_score = round(max(0.0, min(1.0, 1.0 - (dist / 2.0))), 4)
+            candidate = {
+                "rank": 0,
                 "text": doc_text,
-                "metadata": meta,
-                "distance": round(float(dist), 4),
-                "relevance_score": relevance,
-            })
-        return items
+                "distance": round(dist, 4),
+                "relevance_score": relevance_score,
+                "metadata": {
+                    "document_name": meta.get("document_name", "unknown"),
+                    "chunk_number": meta.get("chunk_number"),
+                    "page": meta.get("page", 1),
+                },
+            }
+            all_candidates.append(candidate)
 
-    def retrieve(self, query: str, top_k: int = 3, query_info: dict | None = None) -> dict:
-        query_type = (query_info or {}).get("query_type", "general")
-        cleaned_query = (query_info or {}).get("cleaned_query") or query
+            if dist > self.max_distance:
+                filtered_out += 1
+                continue
 
-        per_query_k = max(top_k, 4) if query_type == "comparative" else top_k
-        candidates = self._query_single(cleaned_query, per_query_k)
+            ranked_results.append(candidate)
 
-        if query_type == "comparative":
-            t1, t2 = self._split_comparison_topics(cleaned_query)
-            if t1 and t2:
-                candidates.extend(self._query_single(t1, 3))
-                candidates.extend(self._query_single(t2, 3))
+        # Fallback: agar saare chunks max_distance se zyada hon, toh best top_k phir bhi return karo
+        if not ranked_results and all_candidates:
+            ranked_results = sorted(all_candidates, key=lambda item: item["distance"])[:top_k]
+            filtered_out = max(0, len(all_candidates) - len(ranked_results))
 
-        # Deduplicate by chunk id or text snippet
-        unique_items = {}
-        for item in candidates:
-            key = item["id"] or item["text"][:100]
-            if key not in unique_items or item["relevance_score"] > unique_items[key]["relevance_score"]:
-                unique_items[key] = item
+        ranked_results.sort(key=lambda item: item["distance"])
+        for i, item in enumerate(ranked_results, start=1):
+            item["rank"] = i
 
-        ranked = sorted(unique_items.values(), key=lambda x: x["relevance_score"], reverse=True)
-        filtered = [item for item in ranked if item["relevance_score"] >= self.score_threshold]
-        if not filtered and ranked:
-            filtered = ranked[:3]
-        
-        final_limit = max(top_k, 5) if query_type == "comparative" else top_k
-        selected = filtered[:final_limit]
-
-        print(f"[DEBUG] query={query!r} | ranked={len(ranked)} | filtered={len(filtered)}")
-        
-        if not selected and ranked:
-            selected = ranked[:3]
-    
         return {
-            "query": query,
-            "query_type": query_type,
-            "total_candidates": len(ranked),
-            "filtered_out_count": max(0, len(ranked) - len(selected)),
-            "results": selected,
-            "has_relevant_context": len(selected) > 0,
+            "query": cleaned_query,
+            "query_type": (query_info or {}).get("query_type", "general"),
+            "results": ranked_results,
+            "filtered_out_count": filtered_out,
+            "has_relevant_context": len(ranked_results) > 0,
         }
