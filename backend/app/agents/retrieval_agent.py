@@ -2,7 +2,7 @@
 
 
 class RetrievalAgent:
-    def __init__(self, vector_store, embedding_service, score_threshold: float = 0.25):
+    def __init__(self, vector_store, embedding_service, score_threshold: float = 0.05):
         self.vector_store = vector_store
         self.embedding_service = embedding_service
         self.score_threshold = score_threshold
@@ -70,7 +70,9 @@ class RetrievalAgent:
 
         ranked = sorted(unique_items.values(), key=lambda x: x["relevance_score"], reverse=True)
         filtered = [item for item in ranked if item["relevance_score"] >= self.score_threshold]
-
+        if not filtered and ranked:
+            filtered = ranked[:3]
+        
         final_limit = max(top_k, 5) if query_type == "comparative" else top_k
         selected = filtered[:final_limit]
 
