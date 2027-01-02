@@ -91,6 +91,49 @@ class ResponseGenerationAgent:
             kw = {w.lower() for w in re.findall(r"[A-Za-z0-9]+", focus_topic) if len(w) > 2}
         return kw
 
+    def _extract_content_words(self, query: str) -> list[str]:
+        stop = {
+            "what", "is", "are", "was", "were", "the", "a", "an", "of", "in",
+            "on", "to", "for", "and", "or", "with", "from", "by", "how", "why",
+            "when", "where", "which", "who", "tell", "me", "about", "give",
+            "explain", "describe", "define", "list", "show", "differentiate",
+            "compare", "between", "versus", "vs",
+        }
+        return [
+            word.lower()
+            for word in re.findall(r"[A-Za-z0-9]+", query or "")
+            if len(word) > 2 and word.lower() not in stop
+        ]
+
+    def _is_direct_definition(
+        self,
+        text: str,
+        content_words: list[str],
+        acronym_expansions: list[str],
+    ) -> bool:
+        definition_pattern = (
+            r"\b(?:stands for|refers to|is defined as|means|"
+            r"is software|is a (?:type|system|law|process|method|program|platform)|"
+            r"is an? (?:system|application|program|platform|process|method|framework))\b"
+        )
+        sentences = re.split(r"(?<=[.!?])\s+", self._clean_text(text).lower())
+        for sentence in sentences:
+            query_match = bool(content_words) and all(
+                re.search(rf"\b{re.escape(word)}\w*", sentence)
+                for word in content_words
+            )
+            expansion_match = any(
+                all(
+                    re.search(rf"\b{re.escape(word.lower())}\b", sentence)
+                    for word in expansion.split()
+                )
+                for expansion in acronym_expansions
+                if expansion
+            )
+            if (query_match or expansion_match) and re.search(definition_pattern, sentence):
+                return True
+        return False
+
     def _extract_compared_topics(self, query: str) -> tuple[str | None, str | None, bool]:
         q = (query or "").strip()
         if not q:
@@ -152,7 +195,27 @@ class ResponseGenerationAgent:
                 "grounded": False,
             }
 
+        content_words = self._extract_content_words(query)
+        focus_kw = self._extract_focus_keywords(query, focus_topic=focus_topic)
+        acronym_expansions = [
+            str((item.get("metadata") or {}).get("matched_acronym_expansion", ""))
+            for item in results[:5]
+        ]
+        for expansion in acronym_expansions:
+            focus_kw.update(self._extract_focus_keywords(expansion))
+
         top_score = max(item.get("relevance_score", 0.0) for item in results)
+        direct_definition = any(
+            self._is_direct_definition(
+                item.get("text", ""),
+                content_words,
+                [str((item.get("metadata") or {}).get("matched_acronym_expansion", ""))],
+            )
+            for item in results[:5]
+        )
+        if direct_definition:
+            top_score = max(top_score, 0.75)
+
         if top_score >= 0.75:
             conf_level = "High"
         elif top_score >= 0.50:
@@ -160,27 +223,24 @@ class ResponseGenerationAgent:
         else:
             conf_level = "Low"
 
-        focus_kw = self._extract_focus_keywords(query, focus_topic=focus_topic)
-
         # Guard against out-of-KB queries (e.g. 'capital of india', 'planets of solar system')
         # when no meaningful query word appears in retrieved chunks
-        content_words = [
-            w.lower()
-            for w in re.findall(r"[A-Za-z0-9]+", query or "")
-            if len(w) > 2
-            and w.lower()
-            not in {
-                "what", "is", "are", "was", "were", "the", "a", "an", "of", "in",
-                "on", "to", "for", "and", "or", "with", "from", "by", "how", "why",
-                "when", "where", "which", "who", "tell", "me", "about", "give",
-                "explain", "describe", "define", "list", "show", "differentiate",
-                "compare", "between", "versus", "vs"
-            }
-        ]
         if content_words and query_type != "comparative":
             top_chunks_text = [self._clean_text(it.get("text") or "").lower() for it in results[:5]]
             combined_ctx = " ".join(top_chunks_text)
-            matched_words = [w for w in content_words if re.search(rf"\b{re.escape(w)}\w*", combined_ctx)]
+            matched_acronyms = [
+                str((item.get("metadata") or {}).get("document_name", "")).rsplit(".", 1)[0]
+                for item in results[:5]
+                if (item.get("metadata") or {}).get("matched_acronym_expansion")
+            ]
+            matching_text = (
+                combined_ctx
+                + " "
+                + " ".join(acronym_expansions + matched_acronyms).lower()
+            )
+            matched_words = [
+                w for w in content_words if re.search(rf"\b{re.escape(w)}\w*", matching_text)
+            ]
             needed_matches = 2 if len(content_words) >= 2 else 1
 
             # Also verify that for multi-word queries, at least one sentence in top chunks actually contains >= 2 query words together
@@ -304,6 +364,15 @@ class ResponseGenerationAgent:
                     "page": page,
                     "relevance_score": item.get("relevance_score", 0.0),
                 })
+
+        if content_words or any(acronym_expansions):
+            direct_definition_points = [
+                    (score, point)
+                    for score, point in all_scored
+                    if self._is_direct_definition(point, content_words, acronym_expansions)
+            ]
+            if direct_definition_points:
+                    all_scored = direct_definition_points
 
         if top_score < self.min_grounded_score:
             return {

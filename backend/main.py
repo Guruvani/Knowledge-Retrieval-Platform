@@ -1,9 +1,11 @@
 ﻿import os
 import time
 import shutil
+import logging
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from pymongo.errors import PyMongoError
 from app.analytics.analytics_service import QueryAnalyticsService
 from app.database.metadata_store import MetadataStore
 from app.ingestion.ingestion_pipeline import process_document
@@ -11,6 +13,8 @@ from app.orchestration.orchestrator import MultiAgentOrchestrator
 from app.retrieval.retrieval_agent import RetrievalAgent
 from app.services.embedding_service import EmbeddingService
 from app.services.vector_store import VectorStore
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="KnowFlow AI",
@@ -119,8 +123,18 @@ def get_analytics_summary(
 
 
 @app.get("/analytics/gaps")
-def get_knowledge_gaps():
-    return analytics_service.get_knowledge_gaps()
+def get_knowledge_gaps(
+    domain: str | None = Query(default=None),
+    query_type: str | None = Query(default=None),
+    confidence_level: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+):
+    return analytics_service.get_knowledge_gaps(
+        domain=domain,
+        query_type=query_type,
+        confidence_level=confidence_level,
+        status=status,
+    )
 
 
 @app.post("/query")
@@ -159,14 +173,23 @@ def ingest_document(file: UploadFile = File(...), chunk_size: int = 100, overlap
         if chunks and embeddings:
             vector_store.store_chunks(chunks=chunks, embeddings=embeddings)
 
-        mongo_summary = metadata_store.save_ingestion_metadata(ingestion_result)
+        metadata_warning = None
+        try:
+            mongo_summary = metadata_store.save_ingestion_metadata(ingestion_result)
+        except PyMongoError:
+            logger.exception("MongoDB metadata save failed for %s", filename)
+            mongo_summary = None
+            metadata_warning = (
+                "File indexed for search, but MongoDB metadata could not be saved."
+            )
 
         return {
-            "status": "ingested",
+            "status": "ingested_with_warnings" if metadata_warning else "ingested",
             "document_name": filename,
             "total_chunks": len(chunks),
             "vector_store_total_chunks": vector_store.get_total_chunks(),
             "metadata_summary": mongo_summary,
+            "metadata_warning": metadata_warning,
         }
     except HTTPException:
         raise

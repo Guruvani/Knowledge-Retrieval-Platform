@@ -326,6 +326,7 @@ function App() {
 
   const fileInputRef = useRef(null);
   const recognitionRef = useRef(null);
+  const chatThreadRef = useRef(null);
 
   const speechSynthesisSupported =
     typeof window !== "undefined" && "speechSynthesis" in window;
@@ -339,6 +340,12 @@ function App() {
       // Ignore storage quota errors
     }
   }, [sessionId, messages, questionsAskedCount]);
+
+  useEffect(() => {
+    if (activeTab === "dashboard" && chatThreadRef.current) {
+      chatThreadRef.current.scrollTop = chatThreadRef.current.scrollHeight;
+    }
+  }, [activeTab, messages]);
 
   const refreshDocuments = useCallback(async () => {
     try {
@@ -413,7 +420,8 @@ function App() {
       if (!res.ok) {
         throw new Error(data.detail || "Upload failed");
       }
-      setUploadStatus(`Indexed ${file.name} (${data.total_chunks ?? data.chunks_stored ?? data.vector_store_total_chunks ?? 0} chunks)`);
+      const indexedStatus = `Indexed ${file.name} (${data.total_chunks ?? data.chunks_stored ?? data.vector_store_total_chunks ?? 0} chunks)`;
+      setUploadStatus(data.metadata_warning ? `${indexedStatus}. Warning: ${data.metadata_warning}` : indexedStatus);
       await refreshDocuments();
       if (file.name && !isTestDocName(file.name)) {
         setSelectedDocNames((prev) =>
@@ -482,7 +490,7 @@ function App() {
           query: trimmed,
           session_id: sessionId,
           top_k: topK,
-          selected_documents: selectedDocNames,
+          allowed_documents: selectedDocNames,
         }),
       });
       const data = await res.json();
@@ -827,7 +835,7 @@ function App() {
               </div>
 
               <div className="query-content">
-                <div className="chat-thread">
+                <div className="chat-thread" ref={chatThreadRef}>
                   {messages.map((msg) => {
                     const isEvidenceOpen = Boolean(expandedEvidenceIds[msg.id]);
                     const isCurrentlySpeaking = speakingMsgId === msg.id;

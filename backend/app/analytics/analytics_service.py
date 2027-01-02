@@ -34,6 +34,10 @@ class QueryAnalyticsService:
         ]
         return " ".join(words[:4]) if words else (query or "").strip().lower()
 
+    @staticmethod
+    def _normalize_filter_value(value: str) -> str:
+        return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
     def record_query_event(self, payload: dict) -> dict:
         sources = payload.get("sources") or []
         confidence_score = float(payload.get("confidence_score") or 0.0)
@@ -79,7 +83,18 @@ class QueryAnalyticsService:
     ) -> list[dict]:
         rows = self.events
         if domain and domain.lower() != "all":
-            rows = [e for e in rows if e["domain"].lower() == domain.lower()]
+            selected = self._normalize_filter_value(domain)
+            rows = [
+                event
+                for event in rows
+                if self._normalize_filter_value(event["domain"]) == selected
+                or selected
+                in {
+                    self._normalize_filter_value(document.rsplit(".", 1)[0])
+                    for document in event["documents"]
+                }
+                or self._normalize_filter_value(event["topic_key"]) == selected
+            ]
         if query_type and query_type.lower() != "all":
             rows = [e for e in rows if e["query_type"].lower() == query_type.lower()]
         if confidence_level and confidence_level.lower() != "all":
@@ -123,8 +138,15 @@ class QueryAnalyticsService:
             "recent_low_confidence_or_unanswered": unanswered_queries,
         }
 
-    def get_knowledge_gaps(self) -> dict:
-        gap_events = [e for e in self.events if e["is_unanswered"] or e["is_low_confidence"]]
+    def get_knowledge_gaps(
+        self,
+        domain: str | None = None,
+        query_type: str | None = None,
+        confidence_level: str | None = None,
+        status: str | None = None,
+    ) -> dict:
+        filtered_events = self._filter_events(domain, query_type, confidence_level, status)
+        gap_events = [e for e in filtered_events if e["is_unanswered"] or e["is_low_confidence"]]
         grouped: dict[str, list[dict]] = {}
         for ev in gap_events:
             key = ev["topic_key"] or ev["query"].lower()
