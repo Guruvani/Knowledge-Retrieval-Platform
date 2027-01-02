@@ -167,11 +167,12 @@ def ingest_document(file: UploadFile = File(...), chunk_size: int = 100, overlap
 
         ingestion_result = process_document(file_path=save_path, chunk_size=chunk_size, overlap=overlap)
         chunks = ingestion_result.get("chunks", [])
-        texts = [c.get("text", "") for c in chunks]
-        embeddings = embedding_service.generate_embeddings(texts) if texts else []
-
-        if chunks and embeddings:
-            vector_store.store_chunks(chunks=chunks, embeddings=embeddings)
+        embedding_batch_size = min(vector_store.get_max_batch_size(), 512)
+        for start in range(0, len(chunks), embedding_batch_size):
+            chunk_batch = chunks[start : start + embedding_batch_size]
+            texts = [chunk.get("text", "") for chunk in chunk_batch]
+            embeddings = embedding_service.generate_embeddings(texts)
+            vector_store.store_chunks(chunks=chunk_batch, embeddings=embeddings)
 
         metadata_warning = None
         try:
